@@ -94,6 +94,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.maintenance_configurations : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations : (
+        contains(["Extension", "Host", "InGuestPatch", "OSImage", "SQLDB", "SQLManagedInstance"], v.scope)
+      )
+    ])
+    error_message = "must be one of: Extension, Host, InGuestPatch, OSImage, SQLDB, SQLManagedInstance"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations : (
+        v.visibility == null || (contains(["Custom"], v.visibility))
+      )
+    ])
+    error_message = "must be one of: Custom"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations : (
         v.window == null || (v.window.duration == null || (can(regex("^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$", v.window.duration))))
       )
     ])
@@ -126,6 +150,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.maintenance_configurations : (
+        v.install_patches == null || (v.install_patches.reboot == null || (contains(["Always", "IfRequired", "Never"], v.install_patches.reboot)))
+      )
+    ])
+    error_message = "must be one of: Always, IfRequired, Never"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations : (
         v.in_guest_user_patch_mode == null || (contains(["Platform", "User"], v.in_guest_user_patch_mode))
       )
     ])
@@ -147,6 +179,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
