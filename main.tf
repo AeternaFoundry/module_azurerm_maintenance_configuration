@@ -33,6 +33,16 @@ resource "azurerm_maintenance_configuration" "maintenance_configurations" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "window" {
     for_each = each.value.window != null ? [each.value.window] : []
     content {

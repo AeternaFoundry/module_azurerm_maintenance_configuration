@@ -21,6 +21,11 @@ Optional:
             - classifications_to_include (optional)
             - kb_numbers_to_exclude (optional)
             - kb_numbers_to_include (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - window (block):
         - duration (optional)
         - expiration_date_time (optional)
@@ -50,6 +55,12 @@ EOT
         kb_numbers_to_exclude      = optional(list(string))
         kb_numbers_to_include      = optional(list(string))
       })))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     window = optional(object({
       duration             = optional(string)
