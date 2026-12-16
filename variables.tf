@@ -81,6 +81,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.maintenance_configurations : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -116,7 +124,7 @@ EOT
         contains(["Extension", "Host", "InGuestPatch", "OSImage", "SQLDB", "SQLManagedInstance"], v.scope)
       )
     ])
-    error_message = "must be one of: Extension, Host, InGuestPatch, OSImage, SQLDB, SQLManagedInstance"
+    error_message = "must be one of: \"Extension\", \"Host\", \"InGuestPatch\", \"OSImage\", \"SQLDB\", \"SQLManagedInstance\""
   }
   validation {
     condition = alltrue([
@@ -124,7 +132,7 @@ EOT
         v.visibility == null || (contains(["Custom"], v.visibility))
       )
     ])
-    error_message = "must be one of: Custom"
+    error_message = "must be one of: \"Custom\""
   }
   validation {
     condition = alltrue([
@@ -148,7 +156,7 @@ EOT
         v.install_patches == null || (v.install_patches.linux == null || alltrue([for item in v.install_patches.linux : (item.classifications_to_include == null || (alltrue([for x in item.classifications_to_include : contains(["Critical", "Security", "Other"], x)])))]))
       )
     ])
-    error_message = "must be one of: Critical, Security, Other"
+    error_message = "must be one of: \"Critical\", \"Security\", \"Other\""
   }
   validation {
     condition = alltrue([
@@ -156,7 +164,7 @@ EOT
         v.install_patches == null || (v.install_patches.windows == null || alltrue([for item in v.install_patches.windows : (item.classifications_to_include == null || (alltrue([for x in item.classifications_to_include : contains(["Critical", "Security", "UpdateRollup", "FeaturePack", "ServicePack", "Definition", "Tools", "Updates"], x)])))]))
       )
     ])
-    error_message = "must be one of: Critical, Security, UpdateRollup, FeaturePack, ServicePack, Definition, Tools, Updates"
+    error_message = "must be one of: \"Critical\", \"Security\", \"UpdateRollup\", \"FeaturePack\", \"ServicePack\", \"Definition\", \"Tools\", \"Updates\""
   }
   validation {
     condition = alltrue([
@@ -164,7 +172,7 @@ EOT
         v.install_patches == null || (v.install_patches.reboot == null || (contains(["Always", "IfRequired", "Never"], v.install_patches.reboot)))
       )
     ])
-    error_message = "must be one of: Always, IfRequired, Never"
+    error_message = "must be one of: \"Always\", \"IfRequired\", \"Never\""
   }
   validation {
     condition = alltrue([
@@ -172,7 +180,7 @@ EOT
         v.in_guest_user_patch_mode == null || (contains(["Platform", "User"], v.in_guest_user_patch_mode))
       )
     ])
-    error_message = "must be one of: Platform, User"
+    error_message = "must be one of: \"Platform\", \"User\""
   }
   validation {
     condition = alltrue([
@@ -190,6 +198,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
